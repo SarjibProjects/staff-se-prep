@@ -1264,7 +1264,7 @@ public void handle(Event e) {
           <div class="card" id="playcard">
             <div class="card-front">
               <h3>${card.front}</h3>
-              <p style="color:var(--text-muted); margin-top:8px">Tap <strong>Flip</strong> to reveal explanation & example</p>
+              <div class="card-explanation" style="margin-top:12px">${card.back}</div><button class="ask-ai-btn" onclick="askAboutCard()">💬 Ask AI about this card</button>
             </div>
             <div class="card-back" style="display:none">
               ${card.back}
@@ -1272,7 +1272,7 @@ public void handle(Event e) {
           </div>
           <div class="card-nav">
             <button class="btn secondary" onclick="prevCard()">← Prev</button>
-            <button class="btn" onclick="flipCard()">Flip</button>
+            
             <button class="btn secondary" onclick="nextCard()">Next →</button>
           </div>
           <div class="card-indicator">${cardIndex + 1} / ${cards.length}</div>
@@ -1439,6 +1439,17 @@ public void handle(Event e) {
       return s.replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>');
     }
     window.toggleChat = toggleChat;
+    
+    function askAboutCard() {
+      if (!currentTopic || !currentTopic.cards) return;
+      const card = currentTopic.cards[cardIndex];
+      const question = `Explain "${card.front}" in more depth with a practical example and any important caveats for a Staff engineer.`;
+      document.getElementById('chatInput').value = question;
+      document.getElementById('chatPanel').classList.add('open');
+      document.getElementById('chatFab').classList.add('pulse');
+      setTimeout(() => document.getElementById('chatFab').classList.remove('pulse'), 4000);
+    }
+    window.askAboutCard = askAboutCard;
     window.sendChat = sendChat;
 
     renderSidebar();
