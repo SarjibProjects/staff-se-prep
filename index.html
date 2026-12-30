@@ -1,1 +1,1057 @@
-PLACEHOLDER
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff SE Prep — Complete Study App</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #151c27;
+      --surface-hover: #1e2838;
+      --border: #2a3548;
+      --text: #e8edf5;
+      --text-muted: #8b9bb4;
+      --accent: #2dd4bf;
+      --accent-dim: #0d9488;
+      --success: #22c55e;
+      --error: #ef4444;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+    .app { max-width: 1200px; margin: 0 auto; padding: 20px 16px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+    }
+    h1 {
+      font-size: 1.8rem; font-weight: 700;
+      background: linear-gradient(90deg, var(--accent), #5eead4);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .subtitle { color: var(--text-muted); font-size: 0.92rem; margin-top: 2px; }
+    .progress-wrap { text-align: right; }
+    .progress-bar { height: 6px; background: var(--border); border-radius: 3px; width: 160px; margin-top: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s; }
+    .layout { display: grid; grid-template-columns: 300px 1fr; gap: 20px; }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } .sidebar { order: 2; position: static; } }
+    .sidebar {
+      background: var(--surface); border-radius: var(--radius); padding: 14px;
+      border: 1px solid var(--border); height: fit-content; position: sticky; top: 12px;
+      max-height: calc(100vh - 40px); overflow-y: auto;
+    }
+    .topic-item {
+      padding: 10px 12px; border-radius: 8px; cursor: pointer; margin-bottom: 4px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;
+      transition: background 0.12s;
+    }
+    .topic-item:hover { background: var(--surface-hover); }
+    .topic-item.active { background: var(--accent-dim); }
+    .status { font-size: 0.7rem; padding: 2px 7px; border-radius: 10px; background: var(--border); }
+    .status.done { background: #166534; color: #bbf7d0; }
+    .main {
+      background: var(--surface); border-radius: var(--radius); padding: 24px 28px;
+      border: 1px solid var(--border); min-height: 560px;
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab { padding: 7px 14px; border-radius: 6px; cursor: pointer; background: transparent; border: none; color: var(--text-muted); }
+    .tab.active { background: var(--accent-dim); color: white; }
+    .study-content h2 { margin-bottom: 10px; font-size: 1.45rem; }
+    .study-content h3 { margin: 18px 0 8px; color: var(--accent); font-size: 1.08rem; }
+    .study-content p, .study-content li { margin-bottom: 8px; color: #d5dce8; }
+    .study-content ul { padding-left: 18px; }
+    .quiz-question { margin-bottom: 22px; padding: 14px; background: rgba(255,255,255,0.025); border-radius: 8px; }
+    .quiz-question h4 { margin-bottom: 10px; font-weight: 600; }
+    .options { display: flex; flex-direction: column; gap: 7px; }
+    .option {
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 7px; cursor: pointer; transition: all 0.12s;
+    }
+    .option:hover { border-color: var(--accent); }
+    .option.selected { border-color: var(--accent); background: rgba(45,212,191,0.12); }
+    .option.correct { border-color: var(--success); background: rgba(34,197,94,0.16); }
+    .option.incorrect { border-color: var(--error); background: rgba(239,68,68,0.14); }
+    .explanation { margin-top: 10px; padding: 10px 12px; background: rgba(45,212,191,0.08); border-radius: 7px; font-size: 0.88rem; display: none; }
+    .explanation.show { display: block; }
+    .btn { background: var(--accent); color: #0b0f14; border: none; padding: 9px 18px; border-radius: 7px; font-weight: 600; cursor: pointer; margin-top: 6px; }
+    .btn.secondary { background: var(--border); color: var(--text); margin-left: 8px; }
+    .score { font-size: 1.15rem; margin: 14px 0; padding: 12px; background: var(--surface-hover); border-radius: 8px; }
+    .welcome { text-align: center; padding: 70px 20px; }
+    .welcome h2 { margin-bottom: 10px; }
+
+    .resources { margin-top: 24px; padding: 16px; background: rgba(45,212,191,0.06); border-radius: 8px; border: 1px solid var(--border); }
+    .resources h3 { margin-top: 0; color: var(--accent); }
+    .resources a { color: var(--accent); text-decoration: none; }
+    .resources a:hover { text-decoration: underline; }
+    .resources li { margin-bottom: 8px; }
+
+    .cards-container { position: relative; min-height: 420px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 28px 24px; min-height: 280px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      cursor: grab; user-select: none;
+    }
+    .card.dragging { transition: none; cursor: grabbing; }
+    .card-front h3 { font-size: 1.4rem; margin-bottom: 12px; color: var(--accent); }
+    .card-back h3 { font-size: 1.2rem; margin-bottom: 10px; }
+    .card-content pre { background: #0d121a; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; margin: 10px 0; }
+    .card-content p { margin-bottom: 10px; }
+    .card-content strong { color: var(--accent); }
+    .card-back code { font-family: ui-monospace, monospace; }
+    .card-nav { display: flex; justify-content: space-between; margin-top: 16px; }
+    .card-indicator { text-align: center; color: var(--text-muted); font-size: 0.85rem; margin-top: 8px; }
+    .swipe-hint { text-align: center; color: var(--text-muted); font-size: 0.8rem; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Staff SE Prep</h1>
+        <div class="subtitle">Complete Senior / Staff Software Engineer — Java Backend Full Stack</div>
+      </div>
+      <div class="progress-wrap">
+        <div style="font-size:0.82rem; color:var(--text-muted)">Overall Progress</div>
+        <div class="progress-bar"><div class="progress-fill" id="overallProgress"></div></div>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar" id="sidebar"></aside>
+      <main class="main" id="main">
+        <div class="welcome">
+          <h2>Complete Staff / Senior SE Study App</h2>
+          <p>Self-contained courses + quizzes covering Java, Spring, Kafka, AWS, Observability, API Design, System Design, Coding Patterns, AI, and Leadership.</p>
+          <p style="margin-top:14px; color:var(--text-muted); font-size:0.9rem">Progress is saved in your browser. Expand easily by editing the DATA object.</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {
+      role: "Staff / Senior Software Engineer (Java Backend Full Stack)",
+      topics: [
+        {
+          id: "java-core",
+          title: "1. Java Core & Modern Features",
+          study: `<h2>Java Core & Modern Features</h2>
+            <p>Staff engineers must reason about language behavior under concurrency, memory pressure, and production load — not just syntax.</p>
+            <h3>Collections & Contracts</h3>
+            <ul>
+              <li>HashMap: hash → bucket, treeification at high collision, equals/hashCode contract critical for correctness.</li>
+              <li>ConcurrentHashMap: individual operations atomic, but compound check-then-act is not. Use computeIfAbsent or external lock.</li>
+              <li>Immutable collections and defensive copies prevent unexpected mutation.</li>
+            </ul>
+            <h3>Modern Java (17 / 21)</h3>
+            <ul>
+              <li>Records: concise immutable carriers with correct equals/hashCode/toString. Ideal for DTOs and value objects.</li>
+              <li>Sealed classes + pattern matching: controlled inheritance and exhaustive switches.</li>
+              <li>Virtual threads (Project Loom): lightweight for I/O-bound work. Can overwhelm connection pools if not throttled.</li>
+              <li>Text blocks, switch expressions, pattern matching for instanceof.</li>
+            </ul>
+            <h3>Streams & Functional</h3>
+            <p>Parallel streams have overhead and are unsafe with side effects. Prefer sequential unless the gain is measured. Optionals force explicit absence handling.</p>
+            <h3>Staff Angle</h3>
+            <p>Discuss why a collection choice matters for latency or correctness in a real service, and how Java 21 changes concurrency models.</p>`,
+          quiz: [
+            { q: "Why is ConcurrentHashMap insufficient for a check-then-act sequence?", options: ["It is not thread-safe","Individual ops are atomic but compound actions are not","It rejects null keys","It uses coarse locks"], correct: 1, explanation: "get/put are atomic, but 'if absent then put' can still race. Use computeIfAbsent or synchronize the compound operation." },
+            { q: "Primary benefit of Java records?", options: ["Automatic thread safety","Concise immutable data carriers with generated equals/hashCode","Eliminates constructors","Stored on the stack"], correct: 1, explanation: "Records reduce boilerplate for immutable value types while guaranteeing correct equality semantics." },
+            { q: "When to avoid parallel streams?", options: ["Large CPU-bound data","Side effects or when splitting overhead exceeds gain","Using Collectors.toList()","Never"], correct: 1, explanation: "Parallel streams are unsafe with side effects and often slower for small or I/O work due to overhead." },
+            { q: "What can virtual threads overload in a typical Spring Boot + DB service?", options: ["The JVM heap only","Database connection pools and downstream rate limits","Garbage collector only","Thread-local storage exclusively"], correct: 1, explanation: "Thousands of concurrent virtual threads can exhaust a small HikariCP pool or overwhelm external systems." },
+            { q: "What is the main risk of mutating a key after inserting it into a HashMap?", options: ["It becomes faster","The entry can become unreachable","HashMap rejects it","Only ConcurrentHashMap is affected"], correct: 1, explanation: "If hashCode changes, the map cannot find the entry in the original bucket." },
+            { q: "Sealed classes help most with?", options: ["Memory usage","Controlled inheritance and exhaustive pattern matching","Faster reflection","Automatic serialization"], correct: 1, explanation: "They limit subtypes and let the compiler check switch exhaustiveness." },
+            { q: "Records are best used for?", options: ["Entities with identity and lifecycle","Immutable value objects and DTOs","Singletons","Thread pools"], correct: 1, explanation: "They excel as concise immutable data carriers." },
+            { q: "Why prefer sequential streams by default?", options: ["They use less memory always","Parallel streams have overhead and are unsafe with side effects","Sequential streams are deprecated","Parallel is always faster"], correct: 1, explanation: "Measure before using parallelStream; side effects make parallel unsafe." }
+          ],
+          resources: [
+            { title: "Java 21 Features with Examples (Virtual Threads, Records, Sealed)", url: "https://ankurm.com/java-21-features-with-examples/", note: "Clear explanations with code examples of modern Java features" },
+            { title: "Oracle Docs: Records", url: "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html", note: "Official reference for records" }
+          ],
+          cards: [
+            { front: "HashMap equals/hashCode contract", back: `<p><strong>Why it matters:</strong> If two objects are equal, their hashCodes must be equal. Breaking this makes them vanish from HashMaps or sets.</p><p><strong>Example:</strong></p><pre><code>class User { String id; /* bad equals only on id, bad hashCode */ }
+// Put in map, mutate id → lookup fails</code></pre><p>Always implement both consistently. Prefer records for value types.</p>` },
+            { front: "ConcurrentHashMap compound actions", back: `<p><strong>Explanation:</strong> get and put are atomic individually, but check-then-act is not.</p><pre><code>if (!map.containsKey(k)) map.put(k, v); // race
+map.computeIfAbsent(k, k -> v); // safe</code></pre>` },
+            { front: "Java Records", back: `<p><strong>Explanation:</strong> Compact immutable carriers. Compiler generates equals, hashCode, toString, and a canonical constructor you can customize.</p><pre><code>public record Money(BigDecimal amount, String currency) {
+  public Money { if (amount.signum() < 0) throw new IllegalArgumentException(); }
+}</code></pre>` },
+            { front: "Sealed classes + pattern matching", back: `<p><strong>Explanation:</strong> Restrict inheritance and get exhaustive switches. Great for domain models and result types.</p><pre><code>sealed interface Result permits Success, Failure {}
+record Success(String data) implements Result {}
+record Failure(String error) implements Result {}</code></pre>` },
+            { front: "Virtual threads and connection pools", back: `<p><strong>Explanation:</strong> Virtual threads make high concurrency cheap, but a small HikariCP pool (e.g. 20) can still be exhausted by thousands of concurrent requests.</p><p>Throttle with a semaphore or structured concurrency. Do not use virtual threads for pure CPU work.</p>` },
+            { front: "When parallel streams hurt", back: `<p><strong>Explanation:</strong> Setup overhead + unsafe with side effects. Often slower for small collections or I/O.</p><pre><code>// Prefer
+list.stream().map(...).toList();
+// Measure before parallelStream()</code></pre>` },
+            { front: "Optional vs null", back: `<p><strong>Explanation:</strong> Optional forces callers to handle absence. Do not use it for fields or method parameters in most cases. Prefer it as a return type.</p>` },
+            { front: "Defensive copies", back: `<p><strong>Explanation:</strong> Returning a mutable collection from a method lets callers change your internal state. Return unmodifiable views or copies.</p>` }
+          ]
+                        },
+        {
+          id: "concurrency-jvm",
+          title: "2. Concurrency & JVM Internals",
+          study: `<h2>Concurrency & JVM Internals</h2>
+            <p>Deep understanding of the memory model, GC, and thread behavior is expected at staff level.</p>
+            <h3>Java Memory Model</h3>
+            <ul>
+              <li>Happens-before relationships created by synchronized, volatile, locks, and thread start/join.</li>
+              <li>volatile: visibility + ordering, but not atomicity of compound operations.</li>
+              <li>Atomic classes and concurrent collections for lock-free or fine-grained concurrency.</li>
+            </ul>
+            <h3>JVM Memory & GC</h3>
+            <ul>
+              <li>Heap (Young/Old), Metaspace, direct buffers, thread stacks.</li>
+              <li>G1 (default), ZGC, Shenandoah for low-pause. OOM can occur with free heap due to native memory or metaspace.</li>
+              <li>Profiling: VisualVM, async-profiler, JFR for production diagnosis.</li>
+            </ul>
+            <h3>Thread Pools</h3>
+            <p>Bounded queues, rejection policies (Abort, CallerRuns, Discard), and proper sizing relative to CPU and blocking work. Virtual threads reduce the need for large platform-thread pools for I/O.</p>
+            <h3>Staff Angle</h3>
+            <p>Explain production incidents: pool exhaustion, GC pauses affecting p99 latency, or virtual-thread connection storms.</p>`,
+          quiz: [
+            { q: "Why can OutOfMemoryError occur with free heap space?", options: ["GC is disabled","Native memory, metaspace, or excessive thread stacks","Heap is permanently fragmented","String interning is unlimited"], correct: 1, explanation: "OOM sources include direct ByteBuffers, Metaspace, native allocations, and per-thread stacks." },
+            { q: "What does volatile guarantee?", options: ["Atomic compound operations","Visibility of writes and ordering relative to the volatile access","Mutual exclusion","Register storage"], correct: 1, explanation: "Volatile provides happens-before and visibility but does not make read-modify-write atomic." },
+            { q: "Key risk of virtual threads with a fixed DB connection pool?", options: ["They are slower for CPU work","They can create far more concurrent work than the pool can serve","They disable transactions","They require a special JVM flag"], correct: 1, explanation: "Virtual threads make high concurrency cheap; an undersized pool becomes the bottleneck and can cause timeouts." },
+            { q: "Which GC is generally preferred for low-latency services in modern Java?", options: ["Serial GC","ZGC or Shenandoah","Parallel GC only","No GC is needed"], correct: 1, explanation: "ZGC and Shenandoah aim for sub-millisecond pauses and scale better for large heaps with latency-sensitive workloads." },
+            { q: "What does a happens-before relationship guarantee?", options: ["Atomicity of all operations","Visibility of writes to another thread","Mutual exclusion only","No GC pauses"], correct: 1, explanation: "It ensures one thread’s writes are visible to another." },
+            { q: "CallerRunsPolicy provides?", options: ["Silent drops","Backpressure by running the task on the caller","Unlimited threads","Automatic retries"], correct: 1, explanation: "The calling thread executes the task when the pool is saturated." },
+            { q: "JFR is useful because?", options: ["It requires a restart","Low-overhead production profiling","It replaces logs","It only works in development"], correct: 1, explanation: "Java Flight Recorder can capture detailed data with very low overhead." },
+            { q: "Pinning with virtual threads occurs when?", options: ["Using ReentrantLock","A virtual thread is stuck in a synchronized block or native call","Using CompletableFuture","Reading a volatile"], correct: 1, explanation: "Long synchronized sections or native calls can pin the carrier thread." }
+          ],
+          resources: [
+            { title: "JVM Internals Every Senior Java Developer Should Understand", url: "https://javarevisited.substack.com/p/jvm-internals-every-senior-java-developer", note: "Practical overview of memory model, GC, and concurrency" },
+            { title: "Inside the JVM: The Engineering Behind Enterprise Performance", url: "https://www.tmdevlab.com/jvm-engineering-enterprise-performance.html", note: "Deep but clear walkthrough of JVM subsystems" }
+          ],
+          cards: [
+            { front: "volatile vs atomicity", back: `<p><strong>Explanation:</strong> volatile gives visibility and ordering, not atomicity of compound ops.</p><pre><code>volatile int n; n++; // not atomic
+AtomicInteger n = new AtomicInteger(); n.incrementAndGet();</code></pre>` },
+            { front: "Happens-before", back: `<p><strong>Explanation:</strong> Created by synchronized, volatile writes, locks, Thread.start/join. Without it, another thread may never see your writes.</p>` },
+            { front: "OOM with free heap", back: `<p><strong>Sources:</strong> direct ByteBuffers, Metaspace, native allocations, too many platform thread stacks.</p><p>Use Native Memory Tracking, JFR, or VisualVM to diagnose.</p>` },
+            { front: "G1 vs ZGC", back: `<p><strong>Explanation:</strong> G1 is a solid default. ZGC and Shenandoah target sub-millisecond pauses and large heaps for latency-sensitive services.</p>` },
+            { front: "Thread pool sizing", back: `<p><strong>Explanation:</strong> CPU-bound ≈ number of cores. I/O-bound can be higher. Always use a bounded queue and a rejection policy (CallerRuns or Abort).</p>` },
+            { front: "CallerRunsPolicy", back: `<p><strong>Explanation:</strong> When the pool is full, the calling thread runs the task. Provides backpressure instead of dropping work or throwing.</p>` },
+            { front: "Virtual threads and pinning", back: `<p><strong>Explanation:</strong> Pinning (synchronized blocks or native calls) can reduce the benefit of virtual threads. Prefer ReentrantLock or avoid long synchronized sections.</p>` },
+            { front: "JFR for production", back: `<p><strong>Explanation:</strong> Java Flight Recorder has very low overhead and can capture GC, allocation, locking, and exceptions in production without restarting.</p>` }
+          ]
+                        },
+        {
+          id: "spring-boot",
+          title: "3. Spring Boot & Transactions",
+          study: `<h2>Spring Boot & Transactions</h2>
+            <p>Proxy-based AOP, transaction boundaries, and production pitfalls are core interview material.</p>
+            <h3>Core Mechanics</h3>
+            <ul>
+              <li>@SpringBootApplication = configuration + component scan + auto-configuration.</li>
+              <li>Dependency injection via constructor (preferred) or field/setter. Proxies apply advice only on external calls.</li>
+            </ul>
+            <h3>@Transactional Pitfalls</h3>
+            <ul>
+              <li>Self-invocation bypasses the proxy → no transaction.</li>
+              <li>Private methods are not advised. Default rollback only for RuntimeException/Error.</li>
+              <li>REQUIRES_NEW suspends the outer transaction and needs another connection → pool pressure.</li>
+              <li>Keep transactions short; never call remote services inside a DB transaction.</li>
+            </ul>
+            <h3>Propagation & Isolation</h3>
+            <p>REQUIRED (default, join or create), REQUIRES_NEW (independent), NESTED (savepoint). Isolation levels trade consistency vs concurrency (READ_COMMITTED is common).</p>
+            <h3>Staff Angle</h3>
+            <p>Connect transaction design to reliability, connection pool sizing, and why sagas/outbox replace distributed transactions.</p>`,
+          quiz: [
+            { q: "Why can @Transactional appear to do nothing on an internal call?", options: ["Annotation ignored on public methods","Call bypasses the Spring proxy","Only works with JPA","Default is SUPPORTS"], correct: 1, explanation: "Self-calls do not go through the proxy, so the transaction interceptor is skipped. Extract to another bean or use TransactionTemplate." },
+            { q: "Default rollback behavior of @Transactional?", options: ["All exceptions","Only RuntimeException and Error","Only checked exceptions","Only @Rollback annotated"], correct: 1, explanation: "Checked exceptions commit unless rollbackFor is specified. Unchecked exceptions and Errors roll back." },
+            { q: "Risk of heavy REQUIRES_NEW usage?", options: ["Disables isolation","Can exhaust connection pool","Always rolls back outer tx","Unsupported in Boot 3"], correct: 1, explanation: "REQUIRES_NEW needs a second connection while the outer transaction holds one, risking pool starvation." },
+            { q: "Best practice for remote calls and DB transactions?", options: ["Always call remote services inside the transaction","Keep the DB transaction short and perform remote work outside it","Use REQUIRES_NEW for every remote call","Ignore timeouts"], correct: 1, explanation: "Holding a DB connection during slow remote calls increases lock duration and pool pressure." },
+            { q: "Preferred injection style in Spring?", options: ["Field injection","Constructor injection","Setter only","Static injection"], correct: 1, explanation: "Constructor injection makes dependencies explicit and immutable." },
+            { q: "What does REQUIRED propagation do?", options: ["Always starts a new transaction","Joins an existing transaction or creates one","Never creates a transaction","Suspends the current transaction"], correct: 1, explanation: "REQUIRED is the default: join or create." },
+            { q: "Why keep @Transactional methods short?", options: ["To reduce code size","To avoid holding DB connections during slow work","To disable proxies","To force REQUIRES_NEW"], correct: 1, explanation: "Long transactions increase lock duration and pool pressure." },
+            { q: "@SpringBootApplication includes?", options: ["Only @Configuration","Configuration + auto-configuration + component scan","Only component scan","Only security"], correct: 1, explanation: "It is a convenience annotation combining the three." }
+          ],
+          resources: [
+            { title: "Spring Boot Transactions Explained (Pitfalls & Production Bugs)", url: "https://medium.com/javarevisited/spring-boot-transactions-explained-transactional-isolation-propagation-rollbacks-and-the-bugs-058fa1f31b19", note: "Excellent coverage of self-invocation, rollback rules, and pool issues" },
+            { title: "Understanding Transaction Management with @Transactional", url: "https://springboot-123.mizucoffee.com/en/blog/spring-boot-transaction-management-guide/", note: "Clear guide on propagation, isolation, and common pitfalls" }
+          ],
+          cards: [
+            { front: "Self-invocation skips @Transactional", back: `<p><strong>Explanation:</strong> Spring proxies only intercept external calls.</p><pre><code>@Service class S {
+  public void a() { this.b(); } // no tx
+  @Transactional public void b() {}
+}</code></pre><p>Move to another bean or use TransactionTemplate.</p>` },
+            { front: "Default rollback rules", back: `<p><strong>Explanation:</strong> Rolls back only on RuntimeException and Error. Checked exceptions commit unless rollbackFor is set.</p><pre><code>@Transactional(rollbackFor = Exception.class)</code></pre>` },
+            { front: "REQUIRES_NEW and pools", back: `<p><strong>Explanation:</strong> Suspends the outer transaction and opens a new one, needing a second connection. Heavy use can exhaust the pool.</p>` },
+            { front: "Keep transactions short", back: `<p><strong>Explanation:</strong> Never call remote services or do heavy computation inside a @Transactional method. Hold the connection only for the DB work.</p>` },
+            { front: "Constructor injection", back: `<p><strong>Explanation:</strong> Preferred over field injection. Makes dependencies explicit, immutable, and easier to test without Spring.</p>` },
+            { front: "@SpringBootApplication", back: `<p><strong>Explanation:</strong> Combines @Configuration, @EnableAutoConfiguration, and @ComponentScan. Auto-configuration can be excluded when needed.</p>` },
+            { front: "Propagation REQUIRED vs REQUIRES_NEW", back: `<p><strong>Explanation:</strong> REQUIRED joins an existing transaction or creates one. REQUIRES_NEW always starts a fresh independent transaction.</p>` },
+            { front: "Isolation levels", back: `<p><strong>Explanation:</strong> READ_COMMITTED is common. Higher levels (REPEATABLE_READ, SERIALIZABLE) reduce anomalies at the cost of concurrency.</p>` }
+          ]
+                        },
+        {
+          id: "databases",
+          title: "4. Databases, SQL & Caching",
+          study: `<h2>Databases, SQL & Caching</h2>
+            <p>Postgres depth, indexing, isolation, Redis patterns, and failure modes are expected.</p>
+            <h3>SQL & Indexing</h3>
+            <ul>
+              <li>Explain query plans (EXPLAIN ANALYZE). Covering indexes, composite indexes, and when indexes slow writes.</li>
+              <li>N+1 problem: lazy loading in loops. Fix with JOIN FETCH, entity graphs, or batch size.</li>
+              <li>Transactions: ACID, isolation levels (dirty/non-repeatable/phantom reads).</li>
+            </ul>
+            <h3>Redis Patterns</h3>
+            <ul>
+              <li>Cache-aside (most common), write-through, write-behind.</li>
+              <li>Stampede protection: singleflight, probabilistic early expiry, locking.</li>
+              <li>Eviction (LRU, LFU), persistence (RDB/AOF) trade-offs, and hot-key problems.</li>
+            </ul>
+            <h3>Scaling</h3>
+            <p>Read replicas (watch lag), partitioning (same node), sharding (distributed, complex). Prefer vertical + replicas before sharding.</p>
+            <h3>Staff Angle</h3>
+            <p>Discuss operational realities: replication lag effects, cache invalidation difficulty, and cost of strong consistency.</p>`,
+          quiz: [
+            { q: "What is the N+1 problem?", options: ["N queries plus one extra always","Loading a list then lazily fetching related data for each item, causing N+1 queries","A join returning N+1 rows","Missing primary key index"], correct: 1, explanation: "Fetching N parents then accessing a lazy association on each triggers N additional queries. Use fetch joins or batching." },
+            { q: "Common risk of cache-aside under high load?", options: ["Cache never expires","Stampede: many concurrent misses overwhelm the origin","Data is always stale","Requires strong consistency"], correct: 1, explanation: "When a hot key expires, many requests miss simultaneously. Mitigate with locking or early probabilistic refresh." },
+            { q: "When is sharding typically introduced?", options: ["Immediately with multiple tables","After exhausting vertical scaling, replicas, and partitioning","Only for NoSQL","For strong multi-region consistency"], correct: 1, explanation: "Sharding adds cross-shard complexity. Prefer simpler scaling techniques first." },
+            { q: "Isolation level that prevents dirty reads but allows non-repeatable reads?", options: ["READ_UNCOMMITTED","READ_COMMITTED","REPEATABLE_READ","SERIALIZABLE"], correct: 1, explanation: "READ_COMMITTED is the default in many systems and blocks dirty reads while allowing non-repeatable reads." },
+            { q: "Composite index (a, b) helps queries that filter on?", options: ["b only","a, or a and b","Only b and a in reverse","Nothing"], correct: 1, explanation: "Leftmost prefix rule: a or a+b, not b alone." },
+            { q: "Read replica lag means?", options: ["Writes are lost","Reads can see stale data","Replicas are faster","No effect"], correct: 1, explanation: "Replicas can lag behind the primary." },
+            { q: "EXPLAIN ANALYZE shows?", options: ["Only estimated plan","Actual plan and timing","Only indexes","Query text"], correct: 1, explanation: "It executes the query and reports real costs and times." },
+            { q: "Hot key in Redis can cause?", options: ["Faster reads","Single-threaded bottleneck","Automatic sharding","No issue"], correct: 1, explanation: "A single hot key serializes work on one Redis thread." }
+          ],
+          resources: [
+            { title: "PostgreSQL and Redis: Cache-Aside Pattern Explained", url: "https://timderzhavets.com/blog/postgresql-and-redis-a-systems-design-approach-to/", note: "Practical cache-aside, stampede, and failure modes" },
+            { title: "Distributed Caches (Patterns & Problems)", url: "https://enterprisecampus.net/courses/distributed-architectures/04-05-distributed-caches", note: "Clear tables of caching patterns and classic problems" }
+          ],
+          cards: [
+            { front: "N+1 problem", back: `<p><strong>Explanation:</strong> Load parents, then access a lazy association on each → N extra queries.</p><pre><code>@Query("SELECT o FROM Order o JOIN FETCH o.items")
+List&lt;Order&gt; findAllWithItems();</code></pre>` },
+            { front: "Cache-aside stampede", back: `<p><strong>Explanation:</strong> When a hot key expires, many requests miss at once and hammer the database.</p><p>Mitigate with locking, singleflight, or probabilistic early expiry.</p>` },
+            { front: "When to shard", back: `<p><strong>Explanation:</strong> Prefer vertical scaling, read replicas, and partitioning first. Sharding adds cross-shard queries, rebalancing, and consistency complexity.</p>` },
+            { front: "EXPLAIN ANALYZE", back: `<p><strong>Explanation:</strong> Shows the actual plan and timing. Look for sequential scans on large tables, missing indexes, and nested loops that explode.</p>` },
+            { front: "Composite indexes", back: `<p><strong>Explanation:</strong> Order matters. An index on (a, b) helps queries that filter on a or on a+b, but not on b alone.</p>` },
+            { front: "Read replica lag", back: `<p><strong>Explanation:</strong> Writes go to primary; reads from replicas can see stale data. Do not read-your-writes from a replica unless you can tolerate lag.</p>` },
+            { front: "Redis eviction and hot keys", back: `<p><strong>Explanation:</strong> LRU/LFU eviction can drop important keys under memory pressure. Hot keys can create single-threaded bottlenecks even in Redis.</p>` },
+            { front: "ACID isolation anomalies", back: `<p><strong>Explanation:</strong> Dirty, non-repeatable, and phantom reads. Choose the isolation level that matches your consistency needs versus concurrency.</p>` }
+          ]
+                        },
+        {
+          id: "kafka",
+          title: "5. Kafka & Event-Driven Architecture",
+          study: `<h2>Kafka & Event-Driven Architecture</h2>
+            <p>Delivery guarantees, idempotency, and the outbox pattern are critical for reliable systems.</p>
+            <h3>Delivery Semantics</h3>
+            <ul>
+              <li>At-least-once is the practical default. Exactly-once within Kafka is possible with idempotent producers + transactions, but does not automatically cover external side effects.</li>
+              <li>Consumers must be designed for duplicates.</li>
+            </ul>
+            <h3>Key Patterns</h3>
+            <ul>
+              <li><strong>Transactional Outbox:</strong> Write business data + event record in the same DB transaction. A separate process publishes to Kafka. Solves the dual-write problem.</li>
+              <li><strong>Idempotent Consumer:</strong> Record processed message IDs in the same transaction as the business change so redeliveries are no-ops.</li>
+              <li>Idempotent producer (enable.idempotence=true) prevents duplicate writes on retries within Kafka.</li>
+            </ul>
+            <h3>Operational Concerns</h3>
+            <p>Consumer lag, rebalancing, partition key choice (ordering vs throughput), retention, and monitoring. Spring Kafka integration and error handling (DLQ, retry topics).</p>
+            <h3>Staff Angle</h3>
+            <p>Explain when to choose Kafka vs synchronous calls, how you guarantee business exactly-once effects, and failure recovery.</p>`,
+          quiz: [
+            { q: "What problem does the transactional outbox pattern solve?", options: ["Storing large files","Reliably publishing events atomically with a DB change (dual-write)","Replacing Kafka","Caching results"], correct: 1, explanation: "Write the domain change and an outbox row in one transaction; a publisher drains the outbox to Kafka, ensuring consistency." },
+            { q: "Kafka's default delivery guarantee is typically?", options: ["Exactly-once for all side effects","At-least-once","At-most-once always","Strongly consistent"], correct: 1, explanation: "At-least-once is the practical default. Exactly-once requires additional design for external systems." },
+            { q: "Why must consumers be idempotent?", options: ["Kafka never duplicates","Redeliveries can occur (crash before offset commit, retries, rebalance)","It improves throughput","It is required by the protocol"], correct: 1, explanation: "A consumer can process a message, crash before committing the offset, and receive it again. Side effects must be safe to repeat." },
+            { q: "What does an idempotent producer prevent?", options: ["All duplicates across the system","Duplicate records from producer retries within Kafka","Consumer reprocessing","Database inconsistencies"], correct: 1, explanation: "With enable.idempotence and proper config, retries do not create duplicate messages in the topic." },
+            { q: "Partition key determines?", options: ["Retention","Which partition receives the message (and ordering)","Consumer group","Schema"], correct: 1, explanation: "Same key goes to the same partition, preserving order for that key." },
+            { q: "Consumer lag indicates?", options: ["Producer is slow","Consumer cannot keep up with the rate of messages","Broker is down","No partitions"], correct: 1, explanation: "Sustained lag means processing is slower than production." },
+            { q: "Dead letter topic is used for?", options: ["All messages","Messages that fail after retries","Schema registry","Offsets"], correct: 1, explanation: "Poison messages are diverted so the main consumer is not blocked." },
+            { q: "Idempotent consumer typically stores?", options: ["The full message body only","A processed message ID in the same transaction as the business change","Only the offset","Nothing"], correct: 1, explanation: "This makes redelivery a no-op." }
+          ],
+          resources: [
+            { title: "The Transactional Outbox Pattern", url: "https://www.compilenrun.com/docs/middleware/kafka/kafka-patterns/kafka-outbox-pattern/", note: "Simple explanation of dual-write problem and the solution" },
+            { title: "How the Transactional Outbox Works", url: "https://www.alekseialeinikov.com/en/blog/topics/architecture/transactional-outbox-pattern", note: "Clear visual + practical guide" }
+          ],
+          cards: [
+            { front: "Transactional Outbox", back: `<p><strong>Explanation:</strong> Write the business change and an event row in the same DB transaction. A separate process publishes to Kafka. Solves the dual-write problem.</p>` },
+            { front: "At-least-once delivery", back: `<p><strong>Explanation:</strong> The practical default. A consumer can process a message, crash before committing the offset, and receive it again. Consumers must be idempotent.</p>` },
+            { front: "Idempotent producer", back: `<p><strong>Explanation:</strong> enable.idempotence=true prevents duplicate records from producer retries inside Kafka. It does not protect external side effects.</p>` },
+            { front: "Idempotent consumer", back: `<p><strong>Explanation:</strong> Store the processed message ID in the same transaction as the business change so redeliveries become no-ops.</p>` },
+            { front: "Partition key choice", back: `<p><strong>Explanation:</strong> Same key → same partition → ordering. Poor key choice creates hot partitions. Balance ordering needs against throughput.</p>` },
+            { front: "Consumer lag", back: `<p><strong>Explanation:</strong> Monitor lag per partition. Sustained lag means the consumer cannot keep up. Scale consumers or optimize processing.</p>` },
+            { front: "Dead letter topics", back: `<p><strong>Explanation:</strong> After retries, send poison messages to a DLQ for inspection instead of blocking the main consumer.</p>` },
+            { front: "Exactly-once within Kafka", back: `<p><strong>Explanation:</strong> Possible with idempotent producers + transactions, but external side effects still need the outbox + idempotent consumers.</p>` }
+          ]
+                        },
+        {
+          id: "aws",
+          title: "6. AWS for Java Backend",
+          study: `<h2>AWS for Java Backend Engineers</h2>
+            <p>Focus on services commonly used with Spring Boot and the ability to choose and operate them.</p>
+            <h3>Core Services</h3>
+            <ul>
+              <li><strong>Compute:</strong> EC2 (full control), ECS/Fargate (containers without managing servers), EKS (Kubernetes), Lambda (serverless; watch Java cold starts — SnapStart helps).</li>
+              <li><strong>Data:</strong> RDS/Aurora (Postgres), DynamoDB (key-value at scale), S3 (object storage), ElastiCache (Redis).</li>
+              <li><strong>Integration:</strong> SQS (queue), SNS (pub/sub), EventBridge, API Gateway.</li>
+              <li><strong>Ops:</strong> IAM (least privilege), CloudWatch (metrics/logs), VPC networking basics, ALB.</li>
+            </ul>
+            <h3>Java Specifics</h3>
+            <p>AWS SDK for Java 2.x (immutable builders, async clients). Spring Cloud AWS for integration. Lambda Java cold starts and SnapStart. Connection pooling and multi-AZ for RDS.</p>
+            <h3>Staff Angle</h3>
+            <p>Discuss cost, multi-AZ/region trade-offs, IAM design, and when to choose managed vs self-managed.</p>`,
+          quiz: [
+            { q: "Which is generally preferred for a long-running Spring Boot HTTP service on AWS?", options: ["Lambda only","ECS Fargate or EKS","Pure EC2 with no containers","S3 static hosting"], correct: 1, explanation: "Fargate or EKS suit containerized long-running services. Lambda is better for event-driven or short workloads." },
+            { q: "How do you mitigate Java Lambda cold starts?", options: ["Disable the JVM","Use SnapStart (for supported runtimes) or Provisioned Concurrency","Increase memory only","Avoid Java entirely"], correct: 1, explanation: "SnapStart restores from a snapshot after initialization; Provisioned Concurrency keeps instances warm." },
+            { q: "Primary purpose of IAM in a backend system?", options: ["Store application data","Control permissions with least-privilege roles and policies","Load balance traffic","Cache responses"], correct: 1, explanation: "IAM defines who can perform which actions on which resources. Prefer roles over long-lived keys." },
+            { q: "When would you choose DynamoDB over Aurora?", options: ["Complex joins and ad-hoc queries","Known access patterns needing single-digit-ms key lookups at any scale","Strong multi-row transactions only","Reporting workloads"], correct: 1, explanation: "DynamoDB excels at predictable key-value access at scale. Aurora is better for relational queries and transactions." },
+            { q: "Multi-AZ RDS provides?", options: ["Higher read throughput only","Synchronous standby and automatic failover","Cheaper storage","No backups"], correct: 1, explanation: "Multi-AZ is for durability and failover." },
+            { q: "SNS is primarily?", options: ["A queue","Pub/sub messaging","Object storage","A database"], correct: 1, explanation: "SNS publishes to subscribers; SQS is the queue." },
+            { q: "SnapStart helps with?", options: ["IAM","Java Lambda cold starts","S3 consistency","VPC peering"], correct: 1, explanation: "It restores from a snapshot after initialization." },
+            { q: "Prefer IAM roles over?", options: ["Policies","Long-lived access keys","Managed policies","CloudWatch"], correct: 1, explanation: "Roles provide temporary credentials and are safer." }
+          ],
+          resources: [
+            { title: "Mastering Java on AWS", url: "https://dev.to/kaustubhyerkade/mastering-java-on-aws-a-guide-for-modern-cloud-developers-4jp1", note: "Overview of Lambda, ECS/Fargate, RDS, DynamoDB for Java backends" },
+            { title: "Building Java Spring Boot Applications in the AWS Cloud", url: "https://builder.aws.com/content/3IluYUvjqT4NIShyZ8JvAlNMATl/building-java-spring-boot-applications-in-the-aws-cloud", note: "Simple architecture with EC2/RDS/S3" }
+          ],
+          cards: [
+            { front: "ECS Fargate vs Lambda", back: `<p><strong>Explanation:</strong> Fargate for long-running containerized Spring Boot services. Lambda for event-driven or short work. Watch Java cold starts on Lambda.</p>` },
+            { front: "IAM least privilege", back: `<p><strong>Explanation:</strong> Give each service only the permissions it needs. Prefer task/instance roles over long-lived access keys.</p>` },
+            { front: "DynamoDB vs Aurora", back: `<p><strong>Explanation:</strong> DynamoDB for known access patterns needing single-digit-ms key lookups at any scale. Aurora when you need joins, ad-hoc queries, or multi-row transactions.</p>` },
+            { front: "Lambda SnapStart", back: `<p><strong>Explanation:</strong> Restores a snapshot after initialization to reduce Java cold starts. Available on supported runtimes.</p>` },
+            { front: "Multi-AZ RDS", back: `<p><strong>Explanation:</strong> Synchronous standby in another AZ. Automatic failover. Required for production durability.</p>` },
+            { front: "S3 consistency", back: `<p><strong>Explanation:</strong> Strong read-after-write consistency for new objects. Use versioning and lifecycle policies for cost and safety.</p>` },
+            { front: "SQS vs SNS", back: `<p><strong>Explanation:</strong> SQS is a queue (pull, at-least-once). SNS is pub/sub (push). Often combined: SNS → multiple SQS queues.</p>` },
+            { front: "CloudWatch alarms", back: `<p><strong>Explanation:</strong> Alert on user-impacting metrics (error rate, latency) not just CPU. Use composite alarms to reduce noise.</p>` }
+          ]
+                        },
+        {
+          id: "observability",
+          title: "7. Observability",
+          study: `<h2>Observability (Metrics, Logs, Traces)</h2>
+            <p>Staff engineers design systems that can be understood and operated in production.</p>
+            <h3>The Three Pillars</h3>
+            <ul>
+              <li><strong>Metrics:</strong> Counters, gauges, histograms (latency). Low-cardinality labels. RED (Rate, Errors, Duration) and USE methods.</li>
+              <li><strong>Logs:</strong> Structured (JSON), correlated with trace IDs. Avoid logging sensitive data.</li>
+              <li><strong>Traces:</strong> Distributed traces show request flow across services. Sampling is required at scale.</li>
+            </ul>
+            <h3>Spring Boot & OpenTelemetry</h3>
+            <ul>
+              <li>Micrometer for metrics. OpenTelemetry Java agent for zero-code instrumentation, or Spring Boot 4's OpenTelemetry starter.</li>
+              <li>Always inject RestClient/WebClient builders so trace context propagates. Never new them directly.</li>
+              <li>Export via OTLP to a collector, then to backends (Prometheus, Grafana, Honeycomb, etc.).</li>
+            </ul>
+            <h3>Staff Angle</h3>
+            <p>Discuss sampling strategy, cardinality control, alert design, and how you diagnose latency or error spikes using the three signals together.</p>`,
+          quiz: [
+            { q: "Why must you avoid creating RestClient/WebClient with new in a traced Spring Boot app?", options: ["It is slower","Trace context will not propagate to outgoing calls","It breaks transactions","It disables metrics"], correct: 1, explanation: "Builders provided by Spring are instrumented to inject W3C trace context. Direct construction skips this." },
+            { q: "What is a common production practice for distributed traces?", options: ["Sample 100% always","Sample a percentage of root traces while respecting upstream decisions","Never sample","Only trace errors"], correct: 1, explanation: "Full sampling is expensive. Use ratio-based sampling that preserves complete traces when a parent is sampled." },
+            { q: "What does high-cardinality labeling on metrics risk?", options: ["Lower accuracy","Exploding storage and query cost","Disabled alerts","Slower GC"], correct: 1, explanation: "Unbounded labels (user IDs, request IDs) create too many time series and can overwhelm the metrics system." },
+            { q: "Which OpenTelemetry approach requires no application code changes for most JVM services?", options: ["Manual span creation only","The OpenTelemetry Java agent","Custom Micrometer registries","Logging only"], correct: 1, explanation: "The Java agent instruments libraries via bytecode at startup with zero code changes." },
+            { q: "RED method stands for?", options: ["Request, Error, Debug","Rate, Errors, Duration","Retry, Endpoint, Data","None"], correct: 1, explanation: "Rate, Errors, Duration are the core request metrics." },
+            { q: "Why include trace ID in logs?", options: ["To increase log size","To correlate logs with distributed traces","To replace metrics","To slow queries"], correct: 1, explanation: "It lets you jump from a log line to the full trace." },
+            { q: "OpenTelemetry Java agent provides?", options: ["Only metrics","Zero-code instrumentation for many libraries","Only logs","A replacement for Spring"], correct: 1, explanation: "Bytecode instrumentation at startup with no code changes." },
+            { q: "High-cardinality labels risk?", options: ["Lower accuracy","Exploding number of time series and cost","Disabled alerts","Slower GC only"], correct: 1, explanation: "Unbounded labels create too many series." }
+          ],
+          resources: [
+            { title: "OpenTelemetry Spring Boot Guide (Agent & Starter)", url: "https://uptrace.dev/guides/opentelemetry-spring-boot", note: "Practical comparison of Java agent vs starters" },
+            { title: "OpenTelemetry with Spring Boot (Official Blog)", url: "https://spring.io/blog/2025/11/18/opentelemetry-with-spring-boot", note: "Spring team's recommended approaches" }
+          ],
+          cards: [
+            { front: "Trace context propagation", back: `<p><strong>Explanation:</strong> Always use Spring-managed RestClient/WebClient builders. Creating them with new skips instrumentation.</p><pre><code>RestClient c = restClientBuilder.build(); // good</code></pre>` },
+            { front: "Sampling strategy", back: `<p><strong>Explanation:</strong> Sample a percentage of root traces and respect upstream decisions. 100% sampling is expensive at scale.</p>` },
+            { front: "High-cardinality labels", back: `<p><strong>Explanation:</strong> Never use user IDs, request IDs, or timestamps as metric labels. They explode the number of time series.</p>` },
+            { front: "RED method", back: `<p><strong>Explanation:</strong> Rate, Errors, Duration. The three metrics you need for most request-driven services.</p>` },
+            { front: "Structured logs + trace ID", back: `<p><strong>Explanation:</strong> Emit JSON logs and include the trace ID so you can jump from a log line to the full trace.</p>` },
+            { front: "OpenTelemetry Java agent", back: `<p><strong>Explanation:</strong> Zero-code instrumentation via bytecode. Attach at startup for most libraries.</p>` },
+            { front: "Micrometer vs OTel metrics", back: `<p><strong>Explanation:</strong> Micrometer is the Spring standard for metrics. OpenTelemetry can also carry metrics; choose one primary path to avoid duplication.</p>` },
+            { front: "Alert on symptoms", back: `<p><strong>Explanation:</strong> Alert on error rate and latency that users feel, not only on internal causes.</p>` }
+          ]
+                        },
+        {
+          id: "api-design",
+          title: "8. API Design & Resilience",
+          study: `<h2>API Design & Resilience</h2>
+            <p>Clean contracts, versioning, idempotency, and resilience patterns are expected.</p>
+            <h3>REST API Design</h3>
+            <ul>
+              <li>Resource-oriented URLs, proper status codes, pagination, filtering, and consistent error format.</li>
+              <li>Versioning (URL or header). Backward compatibility and deprecation strategy.</li>
+              <li>Idempotency keys for unsafe operations (payments, creates) so retries are safe.</li>
+              <li>Rate limiting, authentication (JWT/OAuth), and input validation at the boundary.</li>
+            </ul>
+            <h3>Resilience Patterns</h3>
+            <ul>
+              <li>Timeouts, retries with exponential backoff + jitter, circuit breakers (Resilience4j), bulkheads, fallbacks.</li>
+              <li>Graceful degradation and load shedding under overload.</li>
+            </ul>
+            <h3>Staff Angle</h3>
+            <p>Discuss API governance across teams, deprecation, and how resilience choices affect downstream systems and user experience.</p>`,
+          quiz: [
+            { q: "Why use an idempotency key on a payment or create endpoint?", options: ["To improve performance","So client retries do not create duplicate side effects","To enable caching","To force strong consistency"], correct: 1, explanation: "The server stores the key and returns the original result for duplicates, making the operation safe to retry." },
+            { q: "Purpose of exponential backoff + jitter on retries?", options: ["Make the system slower","Prevent thundering herd when many clients retry a recovering service","Increase consistency","Required by HTTP"], correct: 1, explanation: "Without jitter, synchronized retries can overwhelm a recovering dependency." },
+            { q: "What does a circuit breaker do?", options: ["Always retries","Stops calling a failing dependency after a threshold and fails fast or falls back","Disables the service permanently","Increases timeout"], correct: 1, explanation: "It opens after repeated failures, preventing cascade and giving the dependency time to recover." },
+            { q: "Good practice for API versioning at scale?", options: ["Change breaking contracts silently","Explicit versioning with a deprecation and migration path","Never version","Only use GraphQL"], correct: 1, explanation: "Versioning plus clear deprecation timelines lets clients migrate without sudden breakage." },
+            { q: "Cursor pagination is preferred when?", options: ["Datasets are tiny","Datasets are large or change frequently","You need random access only","Never"], correct: 1, explanation: "Offset pagination can miss or duplicate items under concurrent writes." },
+            { q: "Bulkhead isolates?", options: ["Databases only","Resources per dependency so one failure does not exhaust others","Only threads","Nothing"], correct: 1, explanation: "It prevents a slow dependency from consuming all capacity." },
+            { q: "Consistent error format helps?", options: ["Only humans","Clients handle failures programmatically","Caching","Nothing"], correct: 1, explanation: "Stable error bodies make client logic reliable." },
+            { q: "Unbounded timeouts risk?", options: ["Faster responses","Cascading failures","Better consistency","No effect"], correct: 1, explanation: "A hung call can exhaust threads and cascade." }
+          ],
+          resources: [
+            { title: "Resilience Patterns: Retries, Circuit Breakers, Bulkheads", url: "https://codefarm.in/guides/backend-engineer/07-microservices-integration/resilience-patterns", note: "Clear explanations of Resilience4j patterns" },
+            { title: "REST API Design: Errors, Pagination, Safe Retries", url: "https://codezup.com/rest-api-design-guide-pagination-idempotency/", note: "Practical guide to idempotency keys and API contracts" }
+          ],
+          cards: [
+            { front: "Idempotency keys", back: `<p><strong>Explanation:</strong> Client sends Idempotency-Key on unsafe operations. Server stores the key with the result so retries return the original response.</p>` },
+            { front: "Circuit breaker", back: `<p><strong>Explanation:</strong> After repeated failures the circuit opens and calls fail fast (or use a fallback), giving the dependency time to recover.</p>` },
+            { front: "Backoff + jitter", back: `<p><strong>Explanation:</strong> Without jitter, many clients retry at the same moment and overwhelm a recovering service.</p>` },
+            { front: "API versioning", back: `<p><strong>Explanation:</strong> Explicit version (URL or header) plus a clear deprecation timeline lets clients migrate without sudden breakage.</p>` },
+            { front: "Consistent error format", back: `<p><strong>Explanation:</strong> Return a stable error body (code, message, details) so clients can handle failures programmatically.</p>` },
+            { front: "Pagination", back: `<p><strong>Explanation:</strong> Prefer cursor-based pagination for large or frequently changing datasets. Offset pagination can miss or duplicate items under concurrent writes.</p>` },
+            { front: "Timeouts everywhere", back: `<p><strong>Explanation:</strong> Set connect, read, and overall timeouts on every outbound call. Unbounded waits cascade failures.</p>` },
+            { front: "Bulkhead", back: `<p><strong>Explanation:</strong> Isolate thread pools or connections per dependency so one slow service cannot exhaust resources needed by others.</p>` }
+          ]
+                        },
+        {
+          id: "system-design",
+          title: "9. System Design for Staff",
+          study: `<h2>System Design for Staff Level</h2>
+            <p>The primary differentiator. Focus on framing, judgment, evolution, and organizational context.</p>
+            <h3>Approach</h3>
+            <ul>
+              <li>Clarify requirements, scale, latency, consistency, and explicitly state non-goals.</li>
+              <li>Start with the simplest design that meets needs, then evolve.</li>
+              <li>Deep-dive 1–2 risky areas. Cover failure sequences, observability, cost, migration, and team boundaries.</li>
+              <li>For each major decision: constraint → choice → benefit → cost → what would make you reverse it.</li>
+            </ul>
+            <h3>Common Areas</h3>
+            <p>URL shortener, notification system, file upload + processing, ticket reservation, monitoring, design in your domain. Always discuss consistency boundaries and operational load.</p>
+            <h3>Staff Signals</h3>
+            <p>Reshape the problem, name non-goals, discuss multi-year evolution, migration strategy, and cross-team impact.</p>`,
+          quiz: [
+            { q: "Key difference in staff vs senior system design answers?", options: ["Higher scale numbers only","Framing the real problem, non-goals, evolution/migration, and organizational constraints","Skipping high-level design","Avoiding caching"], correct: 1, explanation: "Staff interviews test judgment, problem framing, and long-term thinking more than pure component coverage." },
+            { q: "Why explicitly state non-goals?", options: ["To confuse the interviewer","To scope the problem, manage time, and show prioritization","Required by CAP","To avoid failures"], correct: 1, explanation: "Non-goals demonstrate clear thinking and prevent over-engineering within the interview time." },
+            { q: "Beyond the happy path, what should a staff design address?", options: ["Only the schema","Failure modes, recovery, observability, cost, and evolution/migration","Exact class names","Frontend CSS"], correct: 1, explanation: "Staff answers consider the system in its operational and organizational context." },
+            { q: "Good practice when requirements are ambiguous?", options: ["Assume maximum scale immediately","Clarify and state assumptions explicitly","Refuse to design","Design only the database"], correct: 1, explanation: "Drive the conversation by asking clarifying questions and making reasonable assumptions visible." },
+            { q: "Why discuss migration in a staff design?", options: ["To fill time","To show how you move from current to new without big-bang cutover","To avoid failures","It is optional"], correct: 1, explanation: "Migration strategy is a key staff signal." },
+            { q: "Consistency boundary means?", options: ["Which data must be strongly consistent vs eventually consistent","Only CAP theorem","Database choice only","Nothing"], correct: 1, explanation: "Make the boundary explicit." },
+            { q: "Team boundaries should align with?", options: ["Technical layers only","Service ownership and business capabilities","Number of microservices","None"], correct: 1, explanation: "Alignment reduces cross-team coordination cost." },
+            { q: "Cost discussion in design shows?", options: ["You know pricing pages","Operational realism","You avoid caching","Nothing"], correct: 1, explanation: "A theoretically scalable but expensive design is incomplete." }
+          ],
+          resources: [
+            { title: "System Design Primer (GitHub)", url: "https://github.com/donnemartin/system-design-primer", note: "Classic, highly regarded collection of system design topics" },
+            { title: "ByteByteGo System Design (free modules)", url: "https://bytebytego.com/", note: "Visual, high-quality system design explanations" }
+          ],
+          cards: [
+            { front: "Staff vs senior answers", back: `<p><strong>Explanation:</strong> Staff answers emphasize problem framing, non-goals, multi-year evolution, migration strategy, and organizational constraints — not just higher scale numbers.</p>` },
+            { front: "State non-goals", back: `<p><strong>Explanation:</strong> Explicitly say what you will not solve (e.g. “no multi-region strong consistency in v1”). Shows prioritization.</p>` },
+            { front: "Failure modes", back: `<p><strong>Explanation:</strong> Cover what happens when a dependency fails, how you detect it, and how the system degrades.</p>` },
+            { front: "Migration strategy", back: `<p><strong>Explanation:</strong> How you move from the current system to the new design (strangler, dual-write, feature flags) without a big-bang cutover.</p>` },
+            { front: "Cost and operability", back: `<p><strong>Explanation:</strong> Discuss storage, network, and operational cost. A design that is theoretically scalable but expensive or hard to operate is incomplete.</p>` },
+            { front: "Consistency boundaries", back: `<p><strong>Explanation:</strong> Decide which data must be strongly consistent and which can be eventually consistent. Make the boundary explicit.</p>` },
+            { front: "Observability in the design", back: `<p><strong>Explanation:</strong> Include how you will measure the system (SLIs, traces, logs) as part of the design, not as an afterthought.</p>` },
+            { front: "Team boundaries", back: `<p><strong>Explanation:</strong> Align service ownership with team structure. A design that requires constant cross-team coordination will be slow to change.</p>` }
+          ]
+                        },
+        {
+          id: "distributed",
+          title: "10. Distributed Systems & Microservices",
+          study: `<h2>Distributed Systems & Microservices</h2>
+            <p>Trade-offs around consistency, communication, and service boundaries.</p>
+            <h3>Communication</h3>
+            <ul>
+              <li>Synchronous (REST/gRPC) when the caller needs an immediate answer.</li>
+              <li>Asynchronous (Kafka, queues) for decoupling, events, and when callee availability should not fail the caller.</li>
+            </ul>
+            <h3>Consistency Patterns</h3>
+            <ul>
+              <li>Sagas (choreography or orchestration) with compensating actions for multi-service workflows.</li>
+              <li>Transactional outbox + idempotent consumers for reliable event publication.</li>
+              <li>Avoid distributed transactions (2PC) in most modern systems.</li>
+            </ul>
+            <h3>Boundaries</h3>
+            <p>Align with DDD bounded contexts and team ownership. Avoid distributed monoliths. Consider operational cost and independent deployability.</p>
+            <h3>Staff Angle</h3>
+            <p>Discuss when not to split a service, migration strategies (strangler), and how architecture affects multiple teams.</p>`,
+          quiz: [
+            { q: "When to prefer async messaging over synchronous calls?", options: ["Always","When the caller does not need an immediate response or when decoupling is valuable","Only for payments","When strong consistency is required"], correct: 1, explanation: "Async improves resilience and decoupling but introduces eventual consistency. Choose based on requirements." },
+            { q: "What replaces distributed transactions in most microservice designs?", options: ["2PC always","Sagas with compensating actions or outbox patterns","Shared databases","No consistency"], correct: 1, explanation: "Local transactions plus compensating actions or reliable event publication avoid the complexity and locking of 2PC." },
+            { q: "Good criterion for microservice boundaries?", options: ["Technical layers only","Business capabilities / DDD bounded contexts with clear ownership","As many as possible","Database tables"], correct: 1, explanation: "Boundaries around business capabilities reduce coupling and align with team structure." },
+            { q: "What is a distributed monolith?", options: ["A well-designed system","Services that are tightly coupled so they must be deployed and changed together","A single large service","A system without Kafka"], correct: 1, explanation: "It has the operational complexity of microservices without the independent deployability benefits." },
+            { q: "Strangler fig is used for?", options: ["New greenfield only","Gradually replacing a monolith","Kafka only","Nothing"], correct: 1, explanation: "Route specific requests to new services while the old system continues." },
+            { q: "2PC is usually avoided because?", options: ["It is too fast","It is fragile, blocking, and operationally expensive","It requires Kafka","It is simple"], correct: 1, explanation: "Prefer sagas or outbox." },
+            { q: "Distributed monolith has?", options: ["Independent deployability","Operational cost of microservices without independence","No services","Perfect boundaries"], correct: 1, explanation: "Services that must change and deploy together." },
+            { q: "Propagate trace context so you can?", options: ["Increase latency","Follow a request across services","Disable logs","Nothing"], correct: 1, explanation: "Essential for diagnosing distributed failures." }
+          ],
+          resources: [
+            { title: "Microservices Patterns (Chris Richardson)", url: "https://microservices.io/", note: "Authoritative source for sagas, outbox, and service boundaries" },
+            { title: "Transactional Outbox (again, for consistency)", url: "https://www.alekseialeinikov.com/en/blog/topics/architecture/transactional-outbox-pattern", note: "Core pattern for reliable distributed systems" }
+          ],
+          cards: [
+            { front: "Saga pattern", back: `<p><strong>Explanation:</strong> Local transactions plus compensating actions instead of distributed transactions (2PC). Can be choreography or orchestration.</p>` },
+            { front: "Service boundaries", back: `<p><strong>Explanation:</strong> Align with business capabilities / DDD bounded contexts and team ownership. Avoid distributed monoliths.</p>` },
+            { front: "When to choose async", back: `<p><strong>Explanation:</strong> Prefer messaging when the caller does not need an immediate response or when you want to decouple availability. Accept eventual consistency.</p>` },
+            { front: "Avoid 2PC", back: `<p><strong>Explanation:</strong> Two-phase commit is fragile, blocking, and operationally expensive across services. Prefer sagas or outbox.</p>` },
+            { front: "Strangler fig", back: `<p><strong>Explanation:</strong> Gradually replace parts of a monolith by routing specific requests to new services while the old system continues to run.</p>` },
+            { front: "Distributed monolith", back: `<p><strong>Explanation:</strong> Services that must be deployed and changed together. You get the operational cost of microservices without the independence.</p>` },
+            { front: "Idempotency across services", back: `<p><strong>Explanation:</strong> Every command that can be retried must be safe to execute more than once. Use idempotency keys or natural unique constraints.</p>` },
+            { front: "Observability across boundaries", back: `<p><strong>Explanation:</strong> Propagate trace context on every call (sync or async) so you can follow a request through multiple services.</p>` }
+          ]
+                        },
+        {
+          id: "coding-patterns",
+          title: "11. Coding Patterns for Interviews",
+          study: `<h2>Coding Patterns for Interviews</h2>
+            <p>At staff level the coding bar is close to senior: clean, correct, tested, with production awareness.</p>
+            <h3>Common Patterns</h3>
+            <ul>
+              <li>Thread-safe LRU cache (LinkedHashMap or doubly-linked list + HashMap).</li>
+              <li>Rate limiter (token bucket or sliding window).</li>
+              <li>Idempotent operation with key storage.</li>
+              <li>Producer-consumer with BlockingQueue.</li>
+              <li>Designing for failure: timeouts, retries, circuit considerations in code.</li>
+            </ul>
+            <h3>Approach</h3>
+            <ul>
+              <li>Clarify requirements and edge cases. Write clean, readable code with meaningful names.</li>
+              <li>Discuss time/space complexity and production concerns (thread safety, failure modes).</li>
+              <li>Test verbally or write simple cases. Handle errors gracefully.</li>
+            </ul>
+            <h3>Staff Angle</h3>
+            <p>Mention how the solution would behave under load, concurrent access, or partial failure.</p>`,
+          quiz: [
+            { q: "A strong staff-level coding solution includes?", options: ["Only the most optimal algorithm","Correct, readable, tested code plus discussion of production concerns","The shortest possible code","Ignoring edge cases"], correct: 1, explanation: "Correctness and clarity come first; discuss thread safety, failure modes, and trade-offs." },
+            { q: "Common way to implement a thread-safe LRU cache?", options: ["Plain HashMap","LinkedHashMap with access-order + synchronization, or concurrent structures carefully","ArrayList only","TreeMap only"], correct: 1, explanation: "LinkedHashMap can maintain access order; synchronization or concurrent alternatives are needed for thread safety." },
+            { q: "Why discuss failure modes even in a coding interview?", options: ["It is optional","It shows production thinking expected at senior/staff levels","It replaces testing","It is only for system design"], correct: 1, explanation: "Interviewers look for awareness of how the code behaves under real conditions." },
+            { q: "Token bucket rate limiter primarily controls?", options: ["Database connections","Request rate over time by allowing bursts up to bucket size","Memory usage","Thread count"], correct: 1, explanation: "Tokens refill at a steady rate; requests consume tokens, allowing controlled bursts." },
+            { q: "Sliding window rate limiter tracks?", options: ["Only current second","Timestamps of recent requests in a window","Only tokens","Nothing"], correct: 1, explanation: "More accurate than fixed windows." },
+            { q: "Bounded BlockingQueue provides?", options: ["Unlimited memory","Backpressure","No ordering","Nothing"], correct: 1, explanation: "Producers block or reject when full." },
+            { q: "Fail fast on?", options: ["All errors","Permanent errors (validation, 4xx)","Only timeouts","Nothing"], correct: 1, explanation: "Retry only transient failures." },
+            { q: "Idempotent operation stores?", options: ["Only the request","A unique key with the result","Nothing","Only logs"], correct: 1, explanation: "Retries return the stored result." }
+          ],
+          resources: [
+            { title: "LeetCode Patterns for Interviews", url: "https://seanprashad.com/leetcode-patterns/", note: "Excellent categorized list of coding patterns" },
+            { title: "Designing Data-Intensive Applications (book summary ideas)", url: "https://github.com/donnemartin/system-design-primer#designing-data-intensive-applications", note: "Related production-aware coding considerations" }
+          ],
+          cards: [
+            { front: "Thread-safe LRU", back: `<p><strong>Explanation:</strong> Common interview pattern.</p><pre><code>class LRU extends LinkedHashMap&lt;K,V&gt; {
+  LRU(int c) { super(c, 0.75f, true); }
+  protected boolean removeEldestEntry(Map.Entry&lt;K,V&gt; e) {
+    return size() > capacity;
+  }
+}</code></pre>` },
+            { front: "Token bucket", back: `<p><strong>Explanation:</strong> Tokens refill at a steady rate. Requests consume tokens. Allows controlled bursts up to the bucket size.</p>` },
+            { front: "Sliding window rate limiter", back: `<p><strong>Explanation:</strong> Track timestamps of recent requests in a window. More accurate than fixed windows but uses more memory.</p>` },
+            { front: "Producer-consumer", back: `<p><strong>Explanation:</strong> BlockingQueue is the standard way. Producers put, consumers take. Bounded queues provide backpressure.</p>` },
+            { front: "Idempotent operation", back: `<p><strong>Explanation:</strong> Store a unique key with the result. On retry, return the stored result instead of repeating the side effect.</p>` },
+            { front: "Timeouts in code", back: `<p><strong>Explanation:</strong> Every external call should have a timeout. Discuss what the caller does when the timeout fires.</p>` },
+            { front: "Fail fast vs retry", back: `<p><strong>Explanation:</strong> Retry transient failures with backoff. Fail fast on permanent errors (4xx, validation) so you do not waste capacity.</p>` },
+            { front: "Production-aware coding", back: `<p><strong>Explanation:</strong> At staff level, discuss thread safety, failure modes, and behavior under load — not just the algorithm.</p>` }
+          ]
+                        },
+        {
+          id: "ai-knowledge",
+          title: "12. AI Knowledge for Engineers",
+          study: `<h2>AI Knowledge for Software Engineers</h2>
+            <p>Practical understanding of LLMs, RAG, agents, and production integration (especially Spring AI) is increasingly valuable.</p>
+            <h3>Core Concepts</h3>
+            <ul>
+              <li><strong>LLMs:</strong> Prompting, context windows, temperature, structured output, tool/function calling.</li>
+              <li><strong>RAG:</strong> Retrieve relevant documents (embeddings + vector store) and augment the prompt. Reduces hallucination for private data. Chunking, retrieval quality, and evaluation matter.</li>
+              <li><strong>Agents:</strong> Systems that plan, use tools, and iterate. Require guardrails, human approval for side effects, and observability.</li>
+              <li><strong>MCP:</strong> Model Context Protocol for standardized tool and data access.</li>
+            </ul>
+            <h3>Java / Spring AI</h3>
+            <p>Spring AI provides portable abstractions for chat models, embeddings, vector stores (including pgvector), advisors, and tool calling. Useful for adding AI features to existing Spring Boot services.</p>
+            <h3>Production Considerations</h3>
+            <ul>
+              <li>Cost, latency, rate limits, and fallbacks. Evaluation of output quality.</li>
+              <li>Security: prompt injection, data leakage, tool permissions.</li>
+              <li>Observability of AI calls (latency, tokens, errors).</li>
+            </ul>
+            <h3>Staff Angle</h3>
+            <p>Discuss when AI is appropriate, how to integrate it reliably into existing systems, and the operational and safety trade-offs.</p>`,
+          quiz: [
+            { q: "Primary benefit of RAG over pure prompting?", options: ["Faster inference always","Grounds answers in retrieved private or up-to-date documents, reducing hallucination","Eliminates the need for a model","Guarantees perfect accuracy"], correct: 1, explanation: "RAG injects relevant context from a knowledge base into the prompt so the model can answer based on specific data." },
+            { q: "Important production concern when giving an LLM tool-calling ability?", options: ["Only cost","Permissions, human approval for side effects, and observability of tool use","It is always safe","No need for rate limits"], correct: 1, explanation: "Unrestricted tool use can cause unintended actions. Guardrails, approval flows, and logging are essential." },
+            { q: "What is Spring AI primarily used for?", options: ["Replacing the JVM","Portable integration of LLMs, embeddings, vector stores, and tools into Spring Boot apps","Training foundation models","Only Python workloads"], correct: 1, explanation: "Spring AI offers abstractions so Java services can call models, perform RAG, and use tools without vendor lock-in." },
+            { q: "Why evaluate retrieval quality in a RAG system?", options: ["It is optional","Poor retrieval leads to irrelevant context and worse answers","It only affects cost","Models ignore context"], correct: 1, explanation: "If the wrong documents are retrieved, the model cannot produce accurate grounded answers." },
+            { q: "Poor chunking in RAG leads to?", options: ["Better answers","Irrelevant retrieval and worse answers","Faster inference","Nothing"], correct: 1, explanation: "Retrieval quality depends on chunking." },
+            { q: "Prompt injection risk?", options: ["Only cost","Untrusted input overriding instructions","No risk","Only latency"], correct: 1, explanation: "Limit tool permissions and sanitize inputs." },
+            { q: "When prefer deterministic code over LLM?", options: ["Always","For well-defined business rules","Never","Only for RAG"], correct: 1, explanation: "Use LLMs where language understanding adds clear value." },
+            { q: "Track tokens and latency to?", options: ["Increase cost","Control cost and reliability","Disable tools","Nothing"], correct: 1, explanation: "Production AI needs observability and fallbacks." }
+          ],
+          resources: [
+            { title: "Spring AI Reference Documentation", url: "https://docs.spring.io/spring-ai/reference/", note: "Official docs for integrating LLMs, RAG, and tools in Spring" },
+            { title: "What is RAG? (simple explanation)", url: "https://www.pinecone.io/learn/retrieval-augmented-generation/", note: "Clear conceptual overview of Retrieval-Augmented Generation" }
+          ],
+          cards: [
+            { front: "RAG", back: `<p><strong>Explanation:</strong> Retrieve relevant documents (embeddings + vector store) and inject them into the prompt. Grounds answers in private or up-to-date data and reduces hallucination.</p>` },
+            { front: "Tool calling / agents", back: `<p><strong>Explanation:</strong> The model can call tools. Production systems need guardrails, human approval for side effects, and observability of tool use.</p>` },
+            { front: "Spring AI", back: `<p><strong>Explanation:</strong> Portable abstractions for chat models, embeddings, vector stores (including pgvector), and tool calling inside Spring Boot.</p>` },
+            { front: "Chunking for RAG", back: `<p><strong>Explanation:</strong> Split documents into chunks that fit the context window while preserving meaning. Poor chunking produces poor retrieval.</p>` },
+            { front: "Prompt injection", back: `<p><strong>Explanation:</strong> Untrusted user input can override system instructions. Sanitize inputs and limit tool permissions.</p>` },
+            { front: "Cost and latency", back: `<p><strong>Explanation:</strong> Track tokens, latency, and rate limits. Cache embeddings and common responses. Have fallbacks when the model is slow or unavailable.</p>` },
+            { front: "Evaluation", back: `<p><strong>Explanation:</strong> Measure retrieval quality and answer correctness. Do not rely only on “it looks good.”</p>` },
+            { front: "When not to use an LLM", back: `<p><strong>Explanation:</strong> Prefer deterministic code for well-defined business rules. Use LLMs where language understanding or generation adds clear value.</p>` }
+          ]
+                        },
+        {
+          id: "security",
+          title: "13. Security & Authentication",
+          study: `<h2>Security & Authentication</h2>
+            <p>Essential for any production backend.</p>
+            <h3>Key Topics</h3>
+            <ul>
+              <li>Authentication (who) vs Authorization (what they can do). OAuth 2 / OIDC, JWT best practices (short-lived, proper validation).</li>
+              <li>Spring Security configuration, method security, and common pitfalls.</li>
+              <li>Input validation, SQL injection prevention (parameterized queries), XSS, CSRF considerations for APIs.</li>
+              <li>Secrets management (never hard-code; use vaults or platform secrets). Least privilege.</li>
+              <li>Rate limiting and protection against abuse.</li>
+            </ul>
+            <h3>Staff Angle</h3>
+            <p>Discuss threat modeling, secure defaults, and how security decisions affect architecture and operations.</p>`,
+          quiz: [
+            { q: "Difference between authentication and authorization?", options: ["They are the same","Authentication verifies identity; authorization determines permissions","Authorization happens first","Only relevant for frontends"], correct: 1, explanation: "AuthN establishes who the user is; AuthZ decides what actions they are allowed to perform." },
+            { q: "Best practice for JWT usage in APIs?", options: ["Long-lived tokens with no validation","Short-lived tokens, proper signature and claim validation, secure storage","Store in localStorage always","No expiration"], correct: 1, explanation: "Short expiry limits damage from leakage; always validate signature, issuer, audience, and expiration." },
+            { q: "Primary defense against SQL injection?", options: ["String concatenation","Parameterized queries / prepared statements","Disabling the database","Client-side checks only"], correct: 1, explanation: "Parameterized queries separate code from data so user input cannot alter the query structure." },
+            { q: "Where should application secrets live?", options: ["In source code","In environment variables or a secrets manager, never committed","In the frontend","In log files"], correct: 1, explanation: "Use platform secrets managers or environment injection. Never hard-code or commit credentials." },
+            { q: "JWT should be?", options: ["Long-lived with no validation","Short-lived with proper claim validation","Stored in source","None"], correct: 1, explanation: "Short expiry and full validation limit damage." },
+            { q: "Least privilege means?", options: ["Give admin to everyone","Minimum permissions required","No roles","None"], correct: 1, explanation: "Reduce blast radius." },
+            { q: "CSRF is mainly a concern for?", options: ["Bearer tokens in Authorization header","Cookie-based browser sessions","All APIs equally","None"], correct: 1, explanation: "Cookie sessions need CSRF protection; bearer tokens generally do not." },
+            { q: "Validate input?", options: ["Only on the client","At the boundary","Never","Only in logs"], correct: 1, explanation: "Do not trust client-side checks alone." }
+          ],
+          resources: [
+            { title: "Spring Security Reference", url: "https://docs.spring.io/spring-security/reference/", note: "Official guide for authn/authz in Spring" },
+            { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/", note: "Essential web application security risks" }
+          ],
+          cards: [
+            { front: "AuthN vs AuthZ", back: `<p><strong>Explanation:</strong> Authentication verifies identity. Authorization decides what the identity is allowed to do.</p>` },
+            { front: "SQL injection", back: `<p><strong>Explanation:</strong> Always use parameterized queries.</p><pre><code>jdbc.query("SELECT * FROM users WHERE id = ?", id);</code></pre>` },
+            { front: "Secrets management", back: `<p><strong>Explanation:</strong> Never hard-code or commit secrets. Use environment variables or a secrets manager. Prefer short-lived credentials.</p>` },
+            { front: "JWT best practices", back: `<p><strong>Explanation:</strong> Short-lived tokens, validate signature, issuer, audience, and expiration. Store refresh tokens securely.</p>` },
+            { front: "Least privilege", back: `<p><strong>Explanation:</strong> Grant the minimum permissions required. Review regularly. Use roles instead of shared long-lived keys.</p>` },
+            { front: "Input validation", back: `<p><strong>Explanation:</strong> Validate at the boundary. Do not trust client-side checks alone.</p>` },
+            { front: "CSRF for cookie sessions", back: `<p><strong>Explanation:</strong> If you use cookie-based sessions for browser apps, protect state-changing endpoints against CSRF. Bearer tokens in Authorization headers are generally safe from CSRF.</p>` },
+            { front: "Rate limiting and abuse", back: `<p><strong>Explanation:</strong> Protect public endpoints against brute force and denial-of-service with rate limits and authentication.</p>` }
+          ]
+                        },
+        {
+          id: "behavioral",
+          title: "14. Behavioral & Staff Leadership",
+          study: `<h2>Behavioral & Staff Leadership</h2>
+            <p>Staff interviews test influence without authority, multi-team impact, and long-term technical judgment.</p>
+            <h3>How to Answer</h3>
+            <ul>
+              <li>Use STAR or SPSIL and add scope in numbers (teams, services, duration, impact).</li>
+              <li>Explicitly mention alternatives considered and why you chose one.</li>
+              <li>Show lasting effects and mechanisms you left behind (standards, runbooks, raised bar).</li>
+              <li>Prepare stories: mentoring, cross-team alignment, saying no, incidents, architectural decisions, failures.</li>
+            </ul>
+            <h3>Staff Signals</h3>
+            <p>High EQ, ability to align competing stakeholders, evidence of raising others' effectiveness, and decisions that outlast your direct involvement.</p>`,
+          quiz: [
+            { q: "What extra elements do staff behavioral answers typically include?", options: ["Only the result","Scope in numbers, alternatives considered, and effects on other teams","Code snippets","A title request"], correct: 1, explanation: "Staff answers demonstrate broader impact, judgment, and influence beyond individual execution." },
+            { q: "Why is influence without authority important for staff engineers?", options: ["Staff engineers never code","They often align multiple teams without direct management authority","Managers do not exist","Only for EMs"], correct: 1, explanation: "Staff roles frequently require driving architecture and standards across team boundaries through credibility." },
+            { q: "What makes a strong mentoring story?", options: ["Reviewing many PRs","Identifying a need the person didn't know they had and creating lasting improvement","Rewriting their code","Listing juniors"], correct: 1, explanation: "Focus on leverage: raised the effectiveness of others in a durable way." },
+            { q: "Good way to discuss a failure?", options: ["Blame others","Own the situation, explain what you learned, and what mechanism prevents recurrence","Avoid the topic","Claim it never happened"], correct: 1, explanation: "Interviewers value honesty, learning, and concrete improvements that reduce future risk." },
+            { q: "Scope in numbers means?", options: ["Vague impact","Quantified teams, services, duration, and result","Only titles","None"], correct: 1, explanation: "Staff answers include concrete scale." },
+            { q: "Saying no well includes?", options: ["Just refusing","Offering an alternative and preserving the relationship","Ignoring the request","None"], correct: 1, explanation: "Show judgment and collaboration." },
+            { q: "Raising the bar looks like?", options: ["Doing all the work yourself","Standards or tooling that improve others after you leave","Only code reviews","None"], correct: 1, explanation: "Durable leverage." },
+            { q: "Cross-team alignment story should show?", options: ["You worked alone","How you surfaced trade-offs and drove a shared outcome","Only your team","None"], correct: 1, explanation: "Influence without authority." }
+          ],
+          resources: [
+            { title: "Staff Engineer Path (Will Larson)", url: "https://staffeng.com/", note: "Best resource for staff-level behavioral and leadership expectations" },
+            { title: "How to Answer Behavioral Questions (STAR + Staff Angle)", url: "https://www.levels.fyi/blog/how-to-answer-behavioral-interview-questions.html", note: "Practical structure for staff interviews" }
+          ],
+          cards: [
+            { front: "Staff behavioral signals", back: `<p><strong>Explanation:</strong> Include scope in numbers (teams, services, duration, impact), alternatives considered, and effects that outlast your direct involvement.</p>` },
+            { front: "Influence without authority", back: `<p><strong>Explanation:</strong> Staff engineers often align multiple teams without direct management. Show credibility, data, and how you built consensus.</p>` },
+            { front: "Mentoring story", back: `<p><strong>Explanation:</strong> Identify a need the person did not fully see, create a lasting improvement (standards, runbooks, skill growth), and quantify the result.</p>` },
+            { front: "Discussing failure", back: `<p><strong>Explanation:</strong> Own the situation, explain what you learned, and describe the concrete mechanism you put in place to prevent recurrence. Avoid blame.</p>` },
+            { front: "Saying no", back: `<p><strong>Explanation:</strong> Show how you declined a request that was not the right priority, offered an alternative, and kept the relationship intact.</p>` },
+            { front: "Cross-team alignment", back: `<p><strong>Explanation:</strong> Describe a technical decision that affected multiple teams, how you surfaced trade-offs, and how you drove a shared outcome.</p>` },
+            { front: "Raising the bar", back: `<p><strong>Explanation:</strong> Standards, tooling, or practices you introduced that improved the effectiveness of others after you moved on.</p>` },
+            { front: "Scope in numbers", back: `<p><strong>Explanation:</strong> “Improved latency” is weak. “Reduced p99 from 800 ms to 120 ms for a service handling 5k RPS across 3 teams” is staff-level.</p>` }
+          ]
+                        },
+        {
+          id: "reliability",
+          title: "15. Production Reliability & Incidents",
+          study: `<h2>Production Reliability & Incidents</h2>
+            <p>Staff engineers own operational excellence and incident response.</p>
+            <h3>Key Practices</h3>
+            <ul>
+              <li>SLIs/SLOs/error budgets. Alert on symptoms that affect users, not just causes.</li>
+              <li>Graceful degradation, load shedding, backpressure.</li>
+              <li>Safe deployments: blue-green, canary, feature flags, automated rollback.</li>
+              <li>Incident response: clear roles, communication, blameless postmortems, action items.</li>
+              <li>Capacity planning and chaos/engineering experiments where appropriate.</li>
+            </ul>
+            <h3>Staff Angle</h3>
+            <p>Discuss how you improved reliability across teams, reduced MTTR, or designed systems that fail safely.</p>`,
+          quiz: [
+            { q: "What should alerts primarily be based on?", options: ["Internal metrics only","User-impacting symptoms (SLIs)","Every log line","CPU usage alone"], correct: 1, explanation: "Alert on what users experience so you catch real problems without alert fatigue." },
+            { q: "Purpose of a canary deployment?", options: ["Deploy to everyone at once","Gradually expose a change to a small percentage of traffic to detect issues early","Skip testing","Increase cost"], correct: 1, explanation: "Canaries limit blast radius and allow quick rollback if error rates or latency degrade." },
+            { q: "What makes a good postmortem?", options: ["Blame the on-call engineer","Blameless analysis of what happened, why, and concrete action items","Only technical details","Avoid documenting it"], correct: 1, explanation: "Blameless postmortems focus on system and process improvements rather than individual fault." },
+            { q: "Load shedding helps when?", options: ["Traffic is low","The system is overloaded and you need to protect core functionality","You want more features","Databases are idle"], correct: 1, explanation: "Rejecting or degrading non-critical work under overload keeps the system stable for important requests." },
+            { q: "SLI is?", options: ["The target","The measurement","The error budget","None"], correct: 1, explanation: "SLI measures; SLO is the target." },
+            { q: "Feature flags allow?", options: ["Only deployment","Decoupling deployment from release","No rollback","None"], correct: 1, explanation: "Roll out gradually and turn off quickly." },
+            { q: "Load shedding protects?", options: ["Non-critical work only","Core functionality under overload","Nothing","Only databases"], correct: 1, explanation: "Reject or degrade less important work." },
+            { q: "Automated rollback helps?", options: ["Increase MTTR","Reduce human bottleneck during incidents","Nothing","Only testing"], correct: 1, explanation: "Clear signals trigger rollback without waiting for a human." }
+          ],
+          resources: [
+            { title: "Site Reliability Engineering Book (Google)", url: "https://sre.google/sre-book/table-of-contents/", note: "Foundational SLIs/SLOs, incidents, and reliability practices" },
+            { title: "Google SRE Workbook", url: "https://sre.google/workbook/table-of-contents/", note: "Practical exercises and patterns" }
+          ],
+          cards: [
+            { front: "Alert on symptoms", back: `<p><strong>Explanation:</strong> Alert on user-impacting SLIs (error rate, latency, availability). Alerting only on internal causes creates noise and misses real problems.</p>` },
+            { front: "Canary deployments", back: `<p><strong>Explanation:</strong> Gradually expose a change to a small percentage of traffic. Detect elevated error rates or latency early and roll back before full blast radius.</p>` },
+            { front: "Blameless postmortems", back: `<p><strong>Explanation:</strong> Focus on system and process improvements rather than individual fault. Document timeline, contributing factors, and concrete action items.</p>` },
+            { front: "SLIs and SLOs", back: `<p><strong>Explanation:</strong> SLI is the measurement (e.g. success rate). SLO is the target (e.g. 99.9%). Error budget is the allowed failure.</p>` },
+            { front: "Load shedding", back: `<p><strong>Explanation:</strong> When overloaded, reject or degrade non-critical work so core functionality remains available.</p>` },
+            { front: "Feature flags", back: `<p><strong>Explanation:</strong> Decouple deployment from release. Roll out gradually and turn off quickly if problems appear.</p>` },
+            { front: "Automated rollback", back: `<p><strong>Explanation:</strong> Define clear failure signals and automate the rollback so humans are not the bottleneck during an incident.</p>` },
+            { front: "Capacity planning", back: `<p><strong>Explanation:</strong> Know your headroom. Load test before big events and set scaling policies that react before users feel pain.</p>` }
+          ]
+                        }
+      ]
+    };
+
+    let currentTopic = null;
+    let currentMode = 'study';
+    let quizState = { answers: [], submitted: false };
+
+    function loadProgress() {
+      try { return JSON.parse(localStorage.getItem('staffSeProgressV2') || '{}'); }
+      catch { return {}; }
+    }
+    function saveProgress(p) { localStorage.setItem('staffSeProgressV2', JSON.stringify(p)); }
+
+    function renderSidebar() {
+      const progress = loadProgress();
+      const sidebar = document.getElementById('sidebar');
+      sidebar.innerHTML = '<div style="font-weight:600; margin-bottom:10px; color:var(--text-muted); font-size:0.85rem">Topics (' + DATA.topics.length + ')</div>';
+      DATA.topics.forEach(t => {
+        const done = progress[t.id]?.completed;
+        const el = document.createElement('div');
+        el.className = 'topic-item' + (currentTopic?.id === t.id ? ' active' : '');
+        el.innerHTML = `<span>${t.title}</span><span class="status ${done ? 'done' : ''}">${done ? 'Done' : ''}</span>`;
+        el.onclick = () => selectTopic(t.id);
+        sidebar.appendChild(el);
+      });
+      updateOverallProgress();
+    }
+
+    function updateOverallProgress() {
+      const progress = loadProgress();
+      const done = DATA.topics.filter(t => progress[t.id]?.completed).length;
+      const pct = Math.round((done / DATA.topics.length) * 100);
+      document.getElementById('overallProgress').style.width = pct + '%';
+    }
+
+    function selectTopic(id) {
+      currentTopic = DATA.topics.find(t => t.id === id);
+      currentMode = 'study';
+      quizState = { answers: [], submitted: false };
+      renderMain();
+      renderSidebar();
+    }
+
+    function renderMain() {
+      if (!currentTopic) return;
+      const main = document.getElementById('main');
+      main.innerHTML = `
+        <div class="tabs">
+          <button class="tab ${currentMode === 'study' ? 'active' : ''}" onclick="setMode('study')">Study Notes</button>
+          <button class="tab ${currentMode === 'cards' ? 'active' : ''}" onclick="setMode('cards')">Cards (${currentTopic.cards ? currentTopic.cards.length : 0})</button>
+          <button class="tab ${currentMode === 'quiz' ? 'active' : ''}" onclick="setMode('quiz')">Quiz (${currentTopic.quiz.length})</button>
+        </div>
+        <div id="content"></div>
+      `;
+      if (currentMode === 'study') renderStudy();
+      else if (currentMode === 'cards') renderCards();
+      else renderQuiz();
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      quizState = { answers: new Array(currentTopic.quiz.length).fill(null), submitted: false };
+      cardIndex = 0;
+      renderMain();
+    }
+
+    function renderStudy() {
+      let resourcesHtml = '';
+      if (currentTopic.resources && currentTopic.resources.length) {
+        resourcesHtml = '<div class="resources"><h3>Learn More</h3><ul>';
+        currentTopic.resources.forEach(r => {
+          resourcesHtml += `<li><a href="${r.url}" target="_blank" rel="noopener">${r.title}</a> <span style="color:var(--text-muted); font-size:0.85em">— ${r.note}</span></li>`;
+        });
+        resourcesHtml += '</ul></div>';
+      }
+      document.getElementById('content').innerHTML = `
+        <div class="study-content">${currentTopic.study}</div>
+        ${resourcesHtml}
+        <button class="btn" onclick="setMode('quiz')">Take Quiz →</button>
+      `;
+    }
+
+
+    let cardIndex = 0;
+    let cardStartX = 0;
+    let cardCurrentX = 0;
+    let cardDragging = false;
+
+    function renderCards() {
+      if (!currentTopic.cards || !currentTopic.cards.length) {
+        document.getElementById('content').innerHTML = '<p>No cards for this topic.</p>';
+        return;
+      }
+      cardIndex = 0;
+      showCard();
+    }
+
+    function showCard() {
+      const cards = currentTopic.cards;
+      const card = cards[cardIndex];
+      const container = document.getElementById('content');
+      container.innerHTML = `
+        <div class="cards-container">
+          <div class="card" id="playcard">
+            <h3 style="color:var(--accent); margin-bottom:12px; font-size:1.35rem">${card.front}</h3>
+            <div class="card-content">${card.back}</div>
+          </div>
+          <div class="card-nav">
+            <button class="btn secondary" onclick="prevCard()">← Prev</button>
+            <button class="btn secondary" onclick="nextCard()">Next →</button>
+          </div>
+          <div class="card-indicator">${cardIndex + 1} / ${cards.length}</div>
+          <div class="swipe-hint">Swipe left/right or use buttons</div>
+        </div>
+      `;
+      attachSwipe();
+    }
+
+    function flipCard() {
+      const card = document.getElementById('playcard');
+      if (!card) return;
+      const front = card.querySelector('.card-front');
+      const back = card.querySelector('.card-back');
+      if (front.style.display === 'none') {
+        front.style.display = 'block';
+        back.style.display = 'none';
+      } else {
+        front.style.display = 'none';
+        back.style.display = 'block';
+      }
+    }
+
+    function nextCard() {
+      if (cardIndex < currentTopic.cards.length - 1) {
+        cardIndex++;
+        showCard();
+      }
+    }
+    function prevCard() {
+      if (cardIndex > 0) {
+        cardIndex--;
+        showCard();
+      }
+    }
+
+    function attachSwipe() {
+      const card = document.getElementById('playcard');
+      if (!card) return;
+      card.addEventListener('touchstart', e => { cardStartX = e.touches[0].clientX; cardDragging = true; card.classList.add('dragging'); });
+      card.addEventListener('touchmove', e => {
+        if (!cardDragging) return;
+        cardCurrentX = e.touches[0].clientX - cardStartX;
+        card.style.transform = `translateX(${cardCurrentX}px) rotate(${cardCurrentX * 0.05}deg)`;
+      });
+      card.addEventListener('touchend', () => {
+        cardDragging = false;
+        card.classList.remove('dragging');
+        if (cardCurrentX > 80) prevCard();
+        else if (cardCurrentX < -80) nextCard();
+        else card.style.transform = '';
+        cardCurrentX = 0;
+      });
+      // Mouse support
+      card.addEventListener('mousedown', e => { cardStartX = e.clientX; cardDragging = true; card.classList.add('dragging'); });
+      document.addEventListener('mousemove', e => {
+        if (!cardDragging) return;
+        cardCurrentX = e.clientX - cardStartX;
+        card.style.transform = `translateX(${cardCurrentX}px) rotate(${cardCurrentX * 0.05}deg)`;
+      });
+      document.addEventListener('mouseup', () => {
+        if (!cardDragging) return;
+        cardDragging = false;
+        card.classList.remove('dragging');
+        if (cardCurrentX > 80) prevCard();
+        else if (cardCurrentX < -80) nextCard();
+        else card.style.transform = '';
+        cardCurrentX = 0;
+      });
+    }
+
+    window.flipCard = flipCard;
+    window.nextCard = nextCard;
+    window.prevCard = prevCard;
+
+    function renderQuiz() {
+      const container = document.getElementById('content');
+      let html = '';
+      currentTopic.quiz.forEach((q, i) => {
+        html += `<div class="quiz-question"><h4>${i+1}. ${q.q}</h4><div class="options">`;
+        q.options.forEach((opt, j) => {
+          let cls = 'option';
+          if (quizState.answers[i] === j) cls += ' selected';
+          if (quizState.submitted) {
+            if (j === q.correct) cls += ' correct';
+            else if (quizState.answers[i] === j) cls += ' incorrect';
+          }
+          html += `<div class="${cls}" onclick="selectOption(${i}, ${j})">${opt}</div>`;
+        });
+        html += `</div><div class="explanation ${quizState.submitted ? 'show' : ''}">${q.explanation}</div></div>`;
+      });
+      html += `<button class="btn" onclick="submitQuiz()" ${quizState.submitted ? 'disabled' : ''}>Submit Quiz</button>`;
+      if (quizState.submitted) {
+        const score = calculateScore();
+        html += `<div class="score">Score: ${score}% ${score >= 70 ? '— Topic marked complete' : '— Review explanations and retry'}</div>`;
+        html += `<button class="btn secondary" onclick="setMode('quiz')">Retry Quiz</button>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function selectOption(qi, oi) {
+      if (quizState.submitted) return;
+      quizState.answers[qi] = oi;
+      renderQuiz();
+    }
+
+    function calculateScore() {
+      let correct = 0;
+      currentTopic.quiz.forEach((q, i) => { if (quizState.answers[i] === q.correct) correct++; });
+      return Math.round((correct / currentTopic.quiz.length) * 100);
+    }
+
+    function submitQuiz() {
+      if (quizState.answers.some(a => a === null)) { alert('Please answer all questions.'); return; }
+      quizState.submitted = true;
+      const score = calculateScore();
+      const progress = loadProgress();
+      progress[currentTopic.id] = { quizScore: score, completed: score >= 70, lastAttempt: Date.now() };
+      saveProgress(progress);
+      renderQuiz();
+      renderSidebar();
+    }
+
+    window.selectTopic = selectTopic;
+    window.setMode = setMode;
+    window.selectOption = selectOption;
+    window.submitQuiz = submitQuiz;
+
+    renderSidebar();
+  </script>
+</body>
+</html>
