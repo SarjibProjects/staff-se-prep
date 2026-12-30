@@ -107,6 +107,47 @@
     .card-nav { display: flex; justify-content: space-between; margin-top: 16px; }
     .card-indicator { text-align: center; color: var(--text-muted); font-size: 0.85rem; margin-top: 8px; }
     .swipe-hint { text-align: center; color: var(--text-muted); font-size: 0.8rem; margin-top: 6px; }
+
+    /* AI Chat Widget */
+    .chat-fab {
+      position: fixed; bottom: 24px; left: 24px; z-index: 1000;
+      width: 56px; height: 56px; border-radius: 50%;
+      background: var(--accent); color: #0b0f14; border: none;
+      font-size: 1.6rem; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.15s;
+    }
+    .chat-fab:hover { transform: scale(1.08); }
+    .chat-panel {
+      position: fixed; bottom: 96px; left: 24px; z-index: 1000;
+      width: 360px; max-width: calc(100vw - 48px); height: 480px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      display: none; flex-direction: column; box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    }
+    .chat-panel.open { display: flex; }
+    .chat-header {
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 600;
+    }
+    .chat-messages {
+      flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .chat-msg { max-width: 85%; padding: 10px 12px; border-radius: 12px; font-size: 0.9rem; line-height: 1.5; }
+    .chat-msg.user { align-self: flex-end; background: var(--accent-dim); color: white; }
+    .chat-msg.bot { align-self: flex-start; background: rgba(255,255,255,0.06); }
+    .chat-input-row { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--border); }
+    .chat-input {
+      flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 12px; color: var(--text); font-size: 0.9rem;
+    }
+    .chat-input:focus { outline: none; border-color: var(--accent); }
+    .chat-send { background: var(--accent); color: #0b0f14; border: none; border-radius: 8px; padding: 8px 14px; font-weight: 600; cursor: pointer; }
+    .chat-send:disabled { opacity: 0.5; cursor: not-allowed; }
+    @media (max-width: 480px) {
+      .chat-panel { left: 12px; bottom: 88px; width: calc(100vw - 24px); height: 70vh; }
+      .chat-fab { left: 12px; bottom: 16px; }
+    }
   </style>
 </head>
 <body>
@@ -130,6 +171,21 @@
           <p style="margin-top:14px; color:var(--text-muted); font-size:0.9rem">Progress is saved in your browser. Expand easily by editing the DATA object.</p>
         </div>
       </main>
+    </div>
+  </div>
+
+  <button class="chat-fab" id="chatFab" title="Ask AI">💬</button>
+  <div class="chat-panel" id="chatPanel">
+    <div class="chat-header">
+      <span>AI Study Assistant</span>
+      <button onclick="toggleChat()" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1.2rem">✕</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg bot">Hi! Ask me anything about the Staff SE topics — Java, Spring, Kafka, system design, etc. I can explain concepts, give examples, or help you reason about interview answers.</div>
+    </div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chatInput" placeholder="Ask a question..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send" id="chatSend" onclick="sendChat()">Send</button>
     </div>
   </div>
 
@@ -1344,6 +1400,46 @@ public void handle(Event e) {
     window.setMode = setMode;
     window.selectOption = selectOption;
     window.submitQuiz = submitQuiz;
+
+
+    function toggleChat() {
+      document.getElementById('chatPanel').classList.toggle('open');
+    }
+    document.getElementById('chatFab').onclick = toggleChat;
+
+    let chatHistory = [];
+    async function sendChat() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      const msgs = document.getElementById('chatMessages');
+      msgs.innerHTML += `<div class="chat-msg user">${escapeHtml(text)}</div>`;
+      msgs.scrollTop = msgs.scrollHeight;
+      const sendBtn = document.getElementById('chatSend');
+      sendBtn.disabled = true;
+      chatHistory.push({ role: 'user', content: text });
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: chatHistory.slice(-10), topic: currentTopic ? currentTopic.title : null })
+        });
+        const data = await res.json();
+        const reply = data.reply || data.error || 'Sorry, something went wrong.';
+        chatHistory.push({ role: 'assistant', content: reply });
+        msgs.innerHTML += `<div class="chat-msg bot">${escapeHtml(reply).replace(/\n/g, '<br>')}</div>`;
+      } catch (e) {
+        msgs.innerHTML += `<div class="chat-msg bot">Could not reach the AI service. Make sure the /api/chat function is deployed and XAI_API_KEY is set in Vercel.</div>`;
+      }
+      sendBtn.disabled = false;
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+    function escapeHtml(s) {
+      return s.replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>');
+    }
+    window.toggleChat = toggleChat;
+    window.sendChat = sendChat;
 
     renderSidebar();
   </script>
